@@ -28,7 +28,33 @@ namespace National_Bank_Management_System.Configrations
                 .HasDefaultValueSql("GetDate()")
                 .IsRequired();
 
-    
+
+            builder.HasData(
+
+
+                new Manager
+                {
+                    Id = 1,
+                    FullName = "John Doe",
+                    Email = "john.doe@example.com",
+                    PhoneNumber = "01278699333"
+                },
+                new Manager
+                {
+                    Id = 2,
+                    FullName = "Jane Smith",
+                    Email = "jane.smith@example.com",
+                    PhoneNumber = "01278699444",
+                },
+                new Manager
+                {
+                    Id = 3,
+                    FullName = "Michael Johnson",
+                    Email = "michael.johnson@example.com",
+                    PhoneNumber = "01278699555"
+                }
+
+            );
         }
     }
 }

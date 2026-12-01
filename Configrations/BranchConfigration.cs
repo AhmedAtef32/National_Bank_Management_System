@@ -23,6 +23,35 @@ namespace National_Bank_Management_System.Configrations
                 .HasForeignKey<Branch>(b => b.ManagerId)
                 .IsRequired();
 
+
+            builder.HasData(
+
+                new Branch
+                {
+                    Code = "BR001",
+                    Name = "Downtown Branch",
+                    Address = "123 Main Street, Downtown",
+                    PhoneNumber = "01278699200",
+                    ManagerId = 1
+                },
+                new Branch
+                {
+                    Code = "BR002",
+                    Name = "Uptown Branch",
+                    Address = "456 Elm Street, Uptown",
+                    PhoneNumber = "01278699201",
+                    ManagerId = 2
+                },
+                new Branch
+                {
+                    Code = "BR003",
+                    Name = "Suburban Branch",
+                    Address = "789 Oak Avenue, Suburbia",
+                    PhoneNumber = "01278699202",
+                    ManagerId = 3
+                }
+            );
+
         }
     }
 }
