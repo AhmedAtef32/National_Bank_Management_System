@@ -6,12 +6,12 @@ namespace National_Bank_Management_System.Modals
 {
     internal class Branch
     {
-        public int Code { get; set; }
+        public string Code { get; set; }
         public string? Name { get; set; }
         public string? Address { get; set; }
         public string? PhoneNumber { get; set; }
 
-        public Manager BranchManager{ get; set; }
+        public Manager BranchManager { get; set; } = null!;
         public int ManagerId{ get; set; }
 
         public ICollection<Account> Accounts { get; set; } = [];
