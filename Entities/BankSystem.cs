@@ -335,9 +335,44 @@ namespace National_Bank_Management_System.Entities
             }
 
         }
-   
-    
-    
+
+        public static void CustomerList(BankManagementSystemDbContext context)
+        {
+            Console.WriteLine("========== Customers List ==========\n");
+
+
+            var customers = context.customers.Include(c => c.CustomerAccounts).ThenInclude(ca=>ca.Account).ThenInclude(a=>a.Branch).ToList();
+
+            if (customers.Count == 0)
+            {
+                Console.WriteLine("No customers are registered.");
+                return;
+            }
+
+            foreach(var c in customers)
+            {
+                Console.WriteLine($"{c.FullName} ({c.CustomerType})");
+
+                if (c.CustomerAccounts.Count == 0)
+                {
+                    Console.WriteLine("(No Accounts)");
+                }
+                else
+                {
+                    foreach (var account in c.CustomerAccounts)
+                    {
+                        Console.WriteLine($"Branch Code :{account.Account.BranchId}, Account Number : {account.Account.AccountNumber} ,Account Type : {account.Account.AccountType}, Account Balance : {account.Account.CurrentBalance}, OwnerShip Type : {account.OwnerShipType}, AccountStatus : {account.AccountStatus}, Branch Name : {account.Account.Branch.Name}");
+                    }
+
+                }
+
+                Console.WriteLine();
+
+            }
+
+        }
+
+
     }
 
 
