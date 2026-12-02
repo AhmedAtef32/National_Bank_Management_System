@@ -10,6 +10,63 @@ namespace National_Bank_Management_System.Entities
 {
     internal static class BankSystem
     {
+
+
+        public static void StartSystem(BankManagementSystemDbContext context)
+        {
+            bool isRunning = true;
+
+            while (isRunning)
+            {
+                Console.Clear();
+
+                Console.WriteLine("\n====================================");
+                Console.WriteLine("       National Bank - Management");
+                Console.WriteLine("====================================");
+                Console.WriteLine("1 - Add a new Customer");
+                Console.WriteLine("2 - Open a New Account For a Customer");
+                Console.WriteLine("3 - Update Account Status (Active / Closed)");
+                Console.WriteLine("4 - Remove an Account From a Customer");
+                Console.WriteLine("5 - List All Customers (With Accounts)");
+                Console.WriteLine("6 - Exit");
+                Console.WriteLine("------------------------------------");
+
+                int choice = Helpers.UserInputHelper.IntInput("Choose an Option: ", 6);
+
+                switch (choice)
+                {
+                    case 1:
+                        AddCustomer(context);
+                        break;
+
+                    case 2:
+                        OpenAccount(context);
+                        break;
+
+                    case 3:
+                        UpdateAccountStatus(context);
+                        break;
+
+                    case 4:
+                        RemoveAnAccountFromACustomer(context);
+                        break;
+
+                    case 5:
+                        CustomerList(context);
+                        break;
+
+                    case 6:
+                        isRunning = false;
+                        Console.WriteLine("Thank you for using National Bank Management System!");
+                        continue;
+                }
+
+                Console.WriteLine("\nPress any key to return to the main menu...");
+                Console.ReadKey();
+            }
+        }
+
+
         public static void AddCustomer(BankManagementSystemDbContext context)
         {
 
@@ -63,83 +120,101 @@ namespace National_Bank_Management_System.Entities
         {
             Console.WriteLine("---- Open New Account ----");
 
-            int branchindex;
-            string branchCode;
-            int CustomerId;
-            int AccountTypeNumber;
-            int OwnerShipRoleNumber;
-
-            var branches = context.branches.ToList().Select((b, index) => new { index = index + 1, b.Code });
-
-            if (branches.Count() == 0)
-            {
-                Console.WriteLine("No branches are available. Please create a branch first before opening a new account.");
-                return;
-            }
-
             var customers = context.customers.ToList();
 
-            if (customers.Count() == 0)
+            if (customers.Count == 0)
             {
                 Console.WriteLine("No customers are registered. Please create a customer first before opening a new account.");
                 return;
             }
 
-            Console.WriteLine("select Branch Number : ");
+            int CustomerId = Helpers.UserInputHelper.IntInput("Enter Customer ID: ");
 
-            foreach (var b in branches)
-            {
-                Console.WriteLine($"{b.index} - {b.Code}");
-            }
-
-
-            branchindex = Helpers.UserInputHelper.IntInput("Choose : ", branches.Count());
-
-            branchCode = branches.Where(b => b.index == branchindex).Select(b => b.Code).FirstOrDefault()!;
-
-
-
-
-            CustomerId = Helpers.UserInputHelper.IntInput("Enter Customer ID: ");
-
-            bool isCustomerIdExist = customers.Any(c => c.Id == CustomerId);
-
-            while (!isCustomerIdExist)
+            while (!customers.Any(c => c.Id == CustomerId))
             {
                 Console.WriteLine("Customer ID does not exist. Please try again.");
                 CustomerId = Helpers.UserInputHelper.IntInput("Enter Customer ID: ");
-                isCustomerIdExist = customers.Any(c => c.Id == CustomerId);
             }
 
-            Console.WriteLine("Select Account Type :");
-            Console.WriteLine("1 - Saving");
-            Console.WriteLine("2 - Current");
-            Console.WriteLine("3 - Business");
+            int AccountNumber = Helpers.UserInputHelper.IntInput("Enter Account Number: ");
 
-            AccountTypeNumber = Helpers.UserInputHelper.IntInput("Choice : ", 3);
+            bool isCustomerAlreadyLinked = context.customerAccounts
+                .Any(ca => ca.AccountId == AccountNumber && ca.CustomerId == CustomerId);
 
-            Console.WriteLine("Select Ownership Role :");
+            if (isCustomerAlreadyLinked)
+            {
+                Console.WriteLine("This customer is already linked to this account.");
+                return;
+            }
+
+            var account = context.accounts
+                .FirstOrDefault(a => a.AccountNumber == AccountNumber);
+
+            if (account == null)
+            {
+                var branches = context.branches.ToList().Select((b, index) => new { Index = index + 1, b.Code }).ToList();
+
+                if (branches.Count == 0)
+                {
+                    Console.WriteLine("No branches are available. Please create a branch first before opening a new account.");
+                    return;
+                }
+
+                Console.WriteLine("Select Branch Number:");
+
+                foreach (var branch in branches)
+                {
+                    Console.WriteLine($"{branch.Index} - {branch.Code}");
+                }
+
+                int branchIndex = Helpers.UserInputHelper.IntInput("Choose: ", branches.Count);
+
+                string branchCode = branches.FirstOrDefault(b => b.Index == branchIndex).Code;
+
+                Console.WriteLine("Select Account Type:");
+                Console.WriteLine("1 - Saving");
+                Console.WriteLine("2 - Current");
+                Console.WriteLine("3 - Business");
+
+                int AccountTypeNumber = Helpers.UserInputHelper.IntInput("Choice: ", 3);
+
+                account = new Account()
+                {
+                    AccountNumber = AccountNumber,
+                    BranchId = branchCode,
+                    AccountType = (AccountType)AccountTypeNumber,
+                    CurrentBalance = 0
+                };
+
+                context.accounts.Add(account);
+                context.SaveChanges();
+
+                Console.WriteLine("New account created successfully.");
+            }
+            else
+            {
+                Console.WriteLine("Account already exists. The customer will be linked to the existing account.");
+            }
+
+            Console.WriteLine("Select Ownership Role:");
             Console.WriteLine("1 - Primary");
             Console.WriteLine("2 - CoHolder");
 
-            OwnerShipRoleNumber = Helpers.UserInputHelper.IntInput("Choice : ", 2);
+            int OwnerShipRoleNumber = Helpers.UserInputHelper.IntInput("Choice: ", 2);
 
-            var account = new Account() { BranchId = branchCode, AccountType = (AccountType)AccountTypeNumber, CurrentBalance = 0 };
-
-
-            context.accounts.Add(account);
-
-            context.SaveChanges();
-
-
-            var customerAccount = new CustomerAccounts() { AccountId = account.AccountNumber, CustomerId = CustomerId, OwnerShipType = (OWnerShipRole)OwnerShipRoleNumber, AccountStatus = AccountStatus.Active };
+            var customerAccount = new CustomerAccounts()
+            {
+                AccountId = AccountNumber,
+                CustomerId = CustomerId,
+                OwnerShipType = (OWnerShipRole)OwnerShipRoleNumber,
+                AccountStatus = AccountStatus.Active
+            };
 
             context.customerAccounts.Add(customerAccount);
-
             context.SaveChanges();
 
             Console.ForegroundColor = ConsoleColor.Green;
-            Console.WriteLine($"Account {customerAccount.AccountId} Created successfully and Linked to CustomerId = {customerAccount.CustomerId} as {(OWnerShipRole)OwnerShipRoleNumber}");
+            Console.WriteLine($"Customer {CustomerId} linked to Account {AccountNumber} successfully as {(OWnerShipRole)OwnerShipRoleNumber} Owner.");
             Console.ResetColor();
         }
 
@@ -341,7 +416,7 @@ namespace National_Bank_Management_System.Entities
             Console.WriteLine("========== Customers List ==========\n");
 
 
-            var customers = context.customers.Include(c => c.CustomerAccounts).ThenInclude(ca=>ca.Account).ThenInclude(a=>a.Branch).ToList();
+            var customers = context.customers.Include(c => c.CustomerAccounts).ThenInclude(ca => ca.Account).ThenInclude(a => a.Branch).ToList();
 
             if (customers.Count == 0)
             {
@@ -349,7 +424,7 @@ namespace National_Bank_Management_System.Entities
                 return;
             }
 
-            foreach(var c in customers)
+            foreach (var c in customers)
             {
                 Console.WriteLine($"{c.FullName} ({c.CustomerType})");
 

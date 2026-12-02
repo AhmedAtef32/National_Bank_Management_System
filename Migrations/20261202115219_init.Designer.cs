@@ -12,8 +12,8 @@ using National_Bank_Management_System.Contexts;
 namespace National_Bank_Management_System.Migrations
 {
     [DbContext(typeof(BankManagementSystemDbContext))]
-    [Migration("20261202080253_dataSeeding")]
-    partial class dataSeeding
+    [Migration("20261202115219_init")]
+    partial class init
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -28,10 +28,7 @@ namespace National_Bank_Management_System.Migrations
             modelBuilder.Entity("National_Bank_Management_System.Modals.Account", b =>
                 {
                     b.Property<int>("AccountNumber")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AccountNumber"));
 
                     b.Property<string>("AccountType")
                         .IsRequired()
@@ -88,32 +85,6 @@ namespace National_Bank_Management_System.Migrations
                         .IsUnique();
 
                     b.ToTable("Branches", (string)null);
-
-                    b.HasData(
-                        new
-                        {
-                            Code = "BR001",
-                            Address = "123 Main Street, Downtown",
-                            ManagerId = 1,
-                            Name = "Downtown Branch",
-                            PhoneNumber = "01278699200"
-                        },
-                        new
-                        {
-                            Code = "BR002",
-                            Address = "456 Elm Street, Uptown",
-                            ManagerId = 2,
-                            Name = "Uptown Branch",
-                            PhoneNumber = "01278699201"
-                        },
-                        new
-                        {
-                            Code = "BR003",
-                            Address = "789 Oak Avenue, Suburbia",
-                            ManagerId = 3,
-                            Name = "Suburban Branch",
-                            PhoneNumber = "01278699202"
-                        });
                 });
 
             modelBuilder.Entity("National_Bank_Management_System.Modals.Customer", b =>
@@ -226,32 +197,6 @@ namespace National_Bank_Management_System.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Managers", (string)null);
-
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            Email = "john.doe@example.com",
-                            FullName = "John Doe",
-                            HireDate = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            PhoneNumber = "01278699333"
-                        },
-                        new
-                        {
-                            Id = 2,
-                            Email = "jane.smith@example.com",
-                            FullName = "Jane Smith",
-                            HireDate = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            PhoneNumber = "01278699444"
-                        },
-                        new
-                        {
-                            Id = 3,
-                            Email = "michael.johnson@example.com",
-                            FullName = "Michael Johnson",
-                            HireDate = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            PhoneNumber = "01278699555"
-                        });
                 });
 
             modelBuilder.Entity("National_Bank_Management_System.Modals.Transaction", b =>
@@ -302,7 +247,8 @@ namespace National_Bank_Management_System.Migrations
                     b.HasOne("National_Bank_Management_System.Modals.Manager", "BranchManager")
                         .WithOne("Branch")
                         .HasForeignKey("National_Bank_Management_System.Modals.Branch", "ManagerId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.Navigation("BranchManager");
                 });

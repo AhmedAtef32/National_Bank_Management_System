@@ -25,10 +25,7 @@ namespace National_Bank_Management_System.Migrations
             modelBuilder.Entity("National_Bank_Management_System.Modals.Account", b =>
                 {
                     b.Property<int>("AccountNumber")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AccountNumber"));
 
                     b.Property<string>("AccountType")
                         .IsRequired()
@@ -299,7 +296,8 @@ namespace National_Bank_Management_System.Migrations
                     b.HasOne("National_Bank_Management_System.Modals.Manager", "BranchManager")
                         .WithOne("Branch")
                         .HasForeignKey("National_Bank_Management_System.Modals.Branch", "ManagerId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.Navigation("BranchManager");
                 });

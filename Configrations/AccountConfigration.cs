@@ -15,6 +15,8 @@ namespace National_Bank_Management_System.Configrations
 
             builder.HasKey(a => a.AccountNumber);
 
+            builder.Property(a => a.AccountNumber).ValueGeneratedNever();
+
             builder.Property(a => a.CurrentBalance)
                 .HasPrecision(10,2)
                 .IsRequired();
