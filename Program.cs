@@ -10,7 +10,7 @@ namespace National_Bank_Management_System
 
            using BankManagementSystemDbContext context = new BankManagementSystemDbContext();
 
-            BankSystem.UpdateAccountStatus(context);
+            BankSystem.OpenAccount(context);
         }
     }
 }

@@ -77,6 +77,14 @@ namespace National_Bank_Management_System.Entities
                 return;
             }
 
+            var customers = context.customers.ToList();
+
+            if (customers.Count() == 0)
+            {
+                Console.WriteLine("No customers are registered. Please create a customer first before opening a new account.");
+                return;
+            }
+
             Console.WriteLine("select Branch Number : ");
 
             foreach (var b in branches)
@@ -89,13 +97,7 @@ namespace National_Bank_Management_System.Entities
 
             branchCode = branches.Where(b => b.index == branchindex).Select(b => b.Code).FirstOrDefault()!;
 
-            var customers = context.customers.ToList();
 
-            if (customers.Count() == 0)
-            {
-                Console.WriteLine("No customers are registered. Please create a customer first before opening a new account.");
-                return;
-            }
 
 
             CustomerId = Helpers.UserInputHelper.IntInput("Enter Customer ID: ");
@@ -137,7 +139,7 @@ namespace National_Bank_Management_System.Entities
             context.SaveChanges();
 
             Console.ForegroundColor = ConsoleColor.Green;
-            Console.WriteLine($"Account {customerAccount.AccountId} Created successfully and Linked to CustomerId = {customerAccount.CustomerId} as Primary Owner");
+            Console.WriteLine($"Account {customerAccount.AccountId} Created successfully and Linked to CustomerId = {customerAccount.CustomerId} as {(OWnerShipRole)OwnerShipRoleNumber}");
             Console.ResetColor();
         }
 
@@ -149,21 +151,48 @@ namespace National_Bank_Management_System.Entities
             int AccountNumber;
             int CustomerId;
 
+            var accounts = context.accounts.ToList();
+
+            if (accounts.Count == 0)
+            {
+                Console.WriteLine("No accounts are available. Please open an account first.");
+                return;
+            }
+
+            var customers = context.customers.ToList();
+
+            if (customers.Count() == 0)
+            {
+                Console.WriteLine("No customers are registered. Please create a customer first before opening a new account.");
+                return;
+            }
+
             AccountNumber = Helpers.UserInputHelper.IntInput("Enter Account Number: ");
 
-            var account = context.accounts
+            var account = accounts
                 .FirstOrDefault(a => a.AccountNumber == AccountNumber);
 
             while (account == null)
             {
                 Console.WriteLine("Account Number does not exist. Please try again.");
+
                 AccountNumber = Helpers.UserInputHelper.IntInput("Enter Account Number: ");
 
-                account = context.accounts
+                account = accounts
                     .FirstOrDefault(a => a.AccountNumber == AccountNumber);
             }
 
+
             CustomerId = Helpers.UserInputHelper.IntInput("Enter Customer ID: ");
+
+            bool isCustomerIdExist = customers.Any(c => c.Id == CustomerId);
+
+            while (!isCustomerIdExist)
+            {
+                Console.WriteLine("Customer ID does not exist. Please try again.");
+                CustomerId = Helpers.UserInputHelper.IntInput("Enter Customer ID: ");
+                isCustomerIdExist = customers.Any(c => c.Id == CustomerId);
+            }
 
             var customer = context.customers
                .FirstOrDefault(c => c.Id == CustomerId);
@@ -213,6 +242,102 @@ namespace National_Bank_Management_System.Entities
             Console.ResetColor();
         }
 
+
+        public static void RemoveAnAccountFromACustomer(BankManagementSystemDbContext context)
+        {
+            Console.WriteLine("---- Remove An Account From A Customer ----");
+
+            int CustomerId;
+            int AccountNumber;
+
+            var customers = context.customers.ToList();
+            var accounts = context.accounts.ToList();
+
+
+            if (customers.Count == 0)
+            {
+                Console.WriteLine("No customers are registered. Please create a customer first.");
+                return;
+            }
+
+            if (accounts.Count == 0)
+            {
+                Console.WriteLine("No accounts are available. Please open an account first.");
+                return;
+            }
+
+
+            CustomerId = Helpers.UserInputHelper.IntInput("Enter Customer ID: ");
+
+            var customer = customers.FirstOrDefault(c => c.Id == CustomerId);
+
+            while (customer == null)
+            {
+                Console.WriteLine("Customer ID does not exist. Please try again.");
+
+                CustomerId = Helpers.UserInputHelper.IntInput("Enter Customer ID: ");
+
+                customer = customers.FirstOrDefault(c => c.Id == CustomerId);
+            }
+
+            AccountNumber = Helpers.UserInputHelper.IntInput("Enter Account Number: ");
+
+            var account = accounts.FirstOrDefault(a => a.AccountNumber == AccountNumber);
+
+            while (account == null)
+            {
+                Console.WriteLine("Account Number does not exist. Please try again.");
+
+                AccountNumber = Helpers.UserInputHelper.IntInput("Enter Account Number: ");
+
+                account = accounts.FirstOrDefault(a => a.AccountNumber == AccountNumber);
+            }
+
+
+            bool isAccountLinkedToCustomer = context.customerAccounts.Any(ca => ca.AccountId == AccountNumber && ca.CustomerId == CustomerId);
+
+            while (!isAccountLinkedToCustomer)
+            {
+                Console.WriteLine("This account is not linked to the specified customer. Please try again.");
+
+                AccountNumber = Helpers.UserInputHelper.IntInput("Enter Account Number: ");
+
+                isAccountLinkedToCustomer = context.customerAccounts
+                    .Any(ca => ca.AccountId == AccountNumber && ca.CustomerId == CustomerId);
+            }
+
+            var customerAccount = context.customerAccounts.FirstOrDefault(ca => ca.AccountId == AccountNumber && ca.CustomerId == CustomerId);
+
+            context.customerAccounts.Remove(customerAccount);
+
+            context.SaveChanges();
+
+
+            Console.ForegroundColor = ConsoleColor.Green;
+
+            Console.WriteLine($"Ownership Link Deleted");
+
+            Console.ResetColor();
+
+            var CustomerAccounts = context.customerAccounts.Where(ca => ca.AccountId == AccountNumber).ToList();
+
+            if (CustomerAccounts.Count == 0)
+            {
+
+                context.accounts.Remove(account);
+                context.SaveChanges();
+
+                Console.ForegroundColor = ConsoleColor.Blue;
+
+                Console.WriteLine($"That was The last Owner - account '{account.AccountNumber}' was also Removed");
+
+                Console.ResetColor();
+            }
+
+        }
+   
+    
+    
     }
 
 
