@@ -21,7 +21,8 @@ namespace National_Bank_Management_System.Configrations
             builder.HasOne(b => b.BranchManager)
                 .WithOne(m => m.Branch)
                 .HasForeignKey<Branch>(b => b.ManagerId)
-                .IsRequired();
+                .IsRequired()
+                .OnDelete(DeleteBehavior.Restrict);
 
 
             builder.HasData(

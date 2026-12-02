@@ -12,10 +12,6 @@ namespace National_Bank_Management_System.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropForeignKey(
-                name: "FK_Branches_Managers_ManagerId",
-                table: "Branches");
-
             migrationBuilder.InsertData(
                 table: "Managers",
                 columns: new[] { "Id", "Email", "FullName", "PhoneNumber" },
@@ -35,22 +31,11 @@ namespace National_Bank_Management_System.Migrations
                     { "BR002", "456 Elm Street, Uptown", 2, "Uptown Branch", "01278699201" },
                     { "BR003", "789 Oak Avenue, Suburbia", 3, "Suburban Branch", "01278699202" }
                 });
-
-            migrationBuilder.AddForeignKey(
-                name: "FK_Branches_Managers_ManagerId",
-                table: "Branches",
-                column: "ManagerId",
-                principalTable: "Managers",
-                principalColumn: "Id");
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropForeignKey(
-                name: "FK_Branches_Managers_ManagerId",
-                table: "Branches");
-
             migrationBuilder.DeleteData(
                 table: "Branches",
                 keyColumn: "Code",
@@ -80,14 +65,6 @@ namespace National_Bank_Management_System.Migrations
                 table: "Managers",
                 keyColumn: "Id",
                 keyValue: 3);
-
-            migrationBuilder.AddForeignKey(
-                name: "FK_Branches_Managers_ManagerId",
-                table: "Branches",
-                column: "ManagerId",
-                principalTable: "Managers",
-                principalColumn: "Id",
-                onDelete: ReferentialAction.Cascade);
         }
     }
 }

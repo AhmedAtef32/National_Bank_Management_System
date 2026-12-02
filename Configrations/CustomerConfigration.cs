@@ -40,6 +40,9 @@ namespace National_Bank_Management_System.Configrations
             builder.Property(c => c.DateOfBirth)
                 .IsRequired();
 
+            builder.ToTable(t => t.HasCheckConstraint("CK_Customers_Email_Format", "[Email] LIKE '%_@_%._%'"));
+
+
         }
     }
 }

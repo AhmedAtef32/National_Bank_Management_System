@@ -8,7 +8,7 @@ namespace National_Bank_Management_System.Modals
     internal class Customer
     {
         public int Id { get; set; }
-        public int NationalId { get; set; }
+        public string? NationalId { get; set; }
         public string? FullName { get; set; }
         public string? Email { get; set; }
         public string? Address { get; set; }

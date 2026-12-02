@@ -12,7 +12,7 @@ using National_Bank_Management_System.Contexts;
 namespace National_Bank_Management_System.Migrations
 {
     [DbContext(typeof(BankManagementSystemDbContext))]
-    [Migration("20261201173632_dataSeeding")]
+    [Migration("20261202080253_dataSeeding")]
     partial class dataSeeding
     {
         /// <inheritdoc />
@@ -147,9 +147,10 @@ namespace National_Bank_Management_System.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
-                    b.Property<int>("NationalId")
+                    b.Property<string>("NationalId")
+                        .IsRequired()
                         .HasMaxLength(14)
-                        .HasColumnType("int");
+                        .HasColumnType("nvarchar(14)");
 
                     b.Property<string>("PhoneNumber")
                         .IsRequired()
@@ -158,7 +159,10 @@ namespace National_Bank_Management_System.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Customers", (string)null);
+                    b.ToTable("Customers", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Customers_Email_Format", "[Email] LIKE '%_@_%._%'");
+                        });
                 });
 
             modelBuilder.Entity("National_Bank_Management_System.Modals.CustomerAccounts", b =>
@@ -297,7 +301,8 @@ namespace National_Bank_Management_System.Migrations
                 {
                     b.HasOne("National_Bank_Management_System.Modals.Manager", "BranchManager")
                         .WithOne("Branch")
-                        .HasForeignKey("National_Bank_Management_System.Modals.Branch", "ManagerId");
+                        .HasForeignKey("National_Bank_Management_System.Modals.Branch", "ManagerId")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("BranchManager");
                 });
