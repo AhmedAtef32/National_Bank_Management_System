@@ -24,10 +24,10 @@ namespace National_Bank_Management_System.Entities
             Console.WriteLine("---- Add Customer ----");
 
             fullname = Helpers.UserInputHelper.StringInput("FullName: ");
-            nationalId = Helpers.UserInputHelper.ValidateStringInput("National ID: ",14);
+            nationalId = Helpers.UserInputHelper.ValidateStringInput("National ID: ", 14);
             dateOfBirth = Helpers.UserInputHelper.DateInput("Date of Birth: ");
             email = Helpers.UserInputHelper.StringInput("Email: ");
-            phoneNumber = Helpers.UserInputHelper.ValidateStringInput("Phone Number: ",11);
+            phoneNumber = Helpers.UserInputHelper.ValidateStringInput("Phone Number: ", 11);
             address = Helpers.UserInputHelper.StringInput("Address: ");
 
             Console.WriteLine("Customer Type: ");
@@ -36,14 +36,14 @@ namespace National_Bank_Management_System.Entities
             int choice = Helpers.UserInputHelper.IntInput("Choose : ", 2);
             customerType = (CustomerType)choice;
 
-            var customer = new Customer() 
+            var customer = new Customer()
             {
                 FullName = fullname,
                 NationalId = nationalId,
-                DateOfBirth=dateOfBirth,
-                Email=email,
-                PhoneNumber=phoneNumber,
-                Address=address,
+                DateOfBirth = dateOfBirth,
+                Email = email,
+                PhoneNumber = phoneNumber,
+                Address = address,
                 CustomerType = customerType
 
             };
@@ -69,7 +69,7 @@ namespace National_Bank_Management_System.Entities
             int AccountTypeNumber;
             int OwnerShipRoleNumber;
 
-            var branches = context.branches.ToList().Select((b,index) => new {index = index+1 , b.Code});
+            var branches = context.branches.ToList().Select((b, index) => new { index = index + 1, b.Code });
 
             if (branches.Count() == 0)
             {
@@ -79,12 +79,12 @@ namespace National_Bank_Management_System.Entities
 
             Console.WriteLine("select Branch Number : ");
 
-            foreach(var b in branches)
+            foreach (var b in branches)
             {
                 Console.WriteLine($"{b.index} - {b.Code}");
             }
 
-           
+
             branchindex = Helpers.UserInputHelper.IntInput("Choose : ", branches.Count());
 
             branchCode = branches.Where(b => b.index == branchindex).Select(b => b.Code).FirstOrDefault()!;
@@ -114,7 +114,7 @@ namespace National_Bank_Management_System.Entities
             Console.WriteLine("2 - Current");
             Console.WriteLine("3 - Business");
 
-            AccountTypeNumber = Helpers.UserInputHelper.IntInput("Choice : ",3);
+            AccountTypeNumber = Helpers.UserInputHelper.IntInput("Choice : ", 3);
 
             Console.WriteLine("Select Ownership Role :");
             Console.WriteLine("1 - Primary");
@@ -141,5 +141,80 @@ namespace National_Bank_Management_System.Entities
             Console.ResetColor();
         }
 
+
+        public static void UpdateAccountStatus(BankManagementSystemDbContext context)
+        {
+            Console.WriteLine("---- Update Account Status ----");
+
+            int AccountNumber;
+            int CustomerId;
+
+            AccountNumber = Helpers.UserInputHelper.IntInput("Enter Account Number: ");
+
+            var account = context.accounts
+                .FirstOrDefault(a => a.AccountNumber == AccountNumber);
+
+            while (account == null)
+            {
+                Console.WriteLine("Account Number does not exist. Please try again.");
+                AccountNumber = Helpers.UserInputHelper.IntInput("Enter Account Number: ");
+
+                account = context.accounts
+                    .FirstOrDefault(a => a.AccountNumber == AccountNumber);
+            }
+
+            CustomerId = Helpers.UserInputHelper.IntInput("Enter Customer ID: ");
+
+            var customer = context.customers
+               .FirstOrDefault(c => c.Id == CustomerId);
+
+            while (customer == null)
+            {
+                Console.WriteLine("Customer ID does not exist. Please try again.");
+
+                CustomerId = Helpers.UserInputHelper.IntInput("Enter Customer ID: ");
+
+                customer = context.customers
+                    .FirstOrDefault(c => c.Id == CustomerId);
+            }
+
+            var customerAccount = context.customerAccounts
+                .FirstOrDefault(ca =>
+                    ca.AccountId == AccountNumber &&
+                    ca.CustomerId == CustomerId);
+
+            while (customerAccount == null)
+            {
+                Console.WriteLine("This customer is not linked to the specified account. Please try again.");
+
+                CustomerId = Helpers.UserInputHelper.IntInput("Enter Customer ID: ");
+
+                customerAccount = context.customerAccounts
+                    .FirstOrDefault(ca =>
+                        ca.AccountId == AccountNumber &&
+                        ca.CustomerId == CustomerId);
+            }
+
+            Console.WriteLine("\nSelect New Account Status:");
+            Console.WriteLine("1 - Active");
+            Console.WriteLine("2 - Closed");
+
+            int statusNumber = Helpers.UserInputHelper.IntInput("Choice: ", 2);
+
+            customerAccount.AccountStatus = (AccountStatus)statusNumber;
+
+            context.SaveChanges();
+
+            Console.ForegroundColor = ConsoleColor.Green;
+
+            Console.WriteLine(
+                $"Account {AccountNumber} status for Customer {CustomerId} updated successfully to {customerAccount.AccountStatus}.");
+
+            Console.ResetColor();
+        }
+
     }
+
+
 }
+
